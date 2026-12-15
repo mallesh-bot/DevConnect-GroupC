@@ -46,8 +46,42 @@ IDs and timestamps are server-controlled and never accepted in requests. Related
 
 Validation annotations are on the DTOs and enforced via `@Valid` (default Spring 400); there is no custom exception handler. Errors use Spring's default JSON error body.
 
+## Submission checklist (all items checked)
+
+**Environment / servers used**
+- Application server: Spring Boot 4.1.2 with embedded Tomcat, Java 17 target (built and run on JDK 26), `http://localhost:8080`.
+- Database server: PostgreSQL 16.4, a temporary local instance on port 5432 (schema created by Hibernate `ddl-auto=update`).
+- Earlier smoke test only: H2 in PostgreSQL mode (file-backed), used before PostgreSQL was available.
+- API client: the requests in `postman/DevConnect.postman_collection.json` were executed in order by a small script (an equivalent API client), not by the Postman desktop app. Import the same collection into Postman to repeat them.
+
+**Setup**
+- [x] Starter cloned from Group C, pushed to my own GitHub repository; layered packages and entity model retained
+- [x] Application starts against PostgreSQL; no passwords committed (`DB_PASSWORD` environment variable)
+
+**Developer module**
+- [x] POST create (201) and GET by id
+- [x] GET list
+- [x] PUT full update; PATCH partial update (untouched fields unchanged, explicit `null` ignored)
+- [x] Skill search: matching skill, non-matching skill (200 with `[]`), case-insensitive
+- [x] Unknown id (404); duplicate email/phone (409)
+
+**Project module**
+- [x] POST create (201) and GET by id
+- [x] GET list
+- [x] PUT full update; PATCH partial update (untouched fields unchanged)
+- [x] Skill search: matching and non-matching
+- [x] Projects by developer id (owned or joined, no duplicates); unknown developer (404)
+- [x] Unknown project id (404); unknown owner (404); duplicate title for the same owner (409)
+
+**Persistence and contract**
+- [x] Changes persisted in PostgreSQL and still present after restarting the application
+- [x] Responses contain only DTO fields; no entities returned, no recursive relationships
+- [x] Invalid request body returns 400 (Bean Validation on request DTOs)
+
+**Not done (see Not done / limitations):** project-member endpoints, new automated tests, Project `techStack` unused.
+
 ## Checks performed
-Ran the whole Postman collection against a real PostgreSQL 16 database and the app started cleanly (`ddl-auto=update`). Checked: create + get, list, PUT, PATCH (untouched fields unchanged, `null` ignored), skill search match / no match / case-insensitive, projects by developer, unknown IDs (404), duplicate email/phone (409), duplicate project title for the owner (409), unknown owner (404), invalid body (400). Data was still there after restarting the app. Responses contain only the DTO fields (no entity graphs).
+Ran the whole Postman collection (21 requests) against PostgreSQL 16 and the app started cleanly. Checked: create + get, list, PUT, PATCH, skill search match / no match / case-insensitive, projects by developer, unknown IDs (404), duplicate email/phone (409), duplicate project title for the owner (409), unknown owner (404), invalid body (400). Data was still there after restarting the app. The test database used the default `postgres` database and user rather than `devconnectc` / `devconnect_c`.
 
 ## Starter fixes
 Starter did not compile / start, so: removed the in-memory stores, fixed the invalid derived method `findByEmailORPhoneNumber` and the skill JPQL, fixed `Developer.setSkills`, added `Skill` getters, and removed `Project.memberIds` (its `@CollectionTable` named `project_members` collided with the `ProjectMember` entity table). DB password moved out of `application.properties` into `DB_PASSWORD`.
