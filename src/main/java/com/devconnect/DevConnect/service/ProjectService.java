@@ -1,25 +1,26 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.model.Project;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import com.devconnect.DevConnect.dto.project.*;
 
 import java.util.List;
-import java.util.Map;
 
 public interface ProjectService {
 
-    public List<Project> getAllProjects();
+    List<ProjectResponse> getAllProjects();
 
-    public Project getProjectById(Long projectId);
+    /** 404 if the id is unknown. */
+    ProjectResponse getProjectById(Long projectId);
 
-    public List<Project> getProjectBySkill(String skill);
+    /** Case-insensitive exact skill match; empty list when nothing matches. */
+    List<ProjectResponse> getProjectsBySkill(String skill);
 
-    public List<Project> getProjectByDeveloperId(Long developerId);
+    /** Projects the developer owns or is a member of; 404 if the developer is unknown. */
+    List<ProjectResponse> getProjectsByDeveloperId(Long developerId);
 
-    public Project createProject(Project project);
+    /** 404 if the owner is unknown; 409 if the owner already has a project with this title. */
+    ProjectResponse createProject(CreateProjectRequest request);
 
-    public Project replaceProject(Long projectId, Project project);
+    ProjectResponse replaceProject(Long projectId, ReplaceProjectRequest request);
 
-    public Project updateProject(Long projectId, Map<String, Object> updatedValues);
+    ProjectResponse updateProject(Long projectId, PatchProjectRequest request);
 }

@@ -1,45 +1,23 @@
 package com.devconnect.DevConnect.service;
 
-import com.devconnect.DevConnect.dto.developer.CreateDeveloperRequest;
-import com.devconnect.DevConnect.dto.developer.DeveloperResponse;
-import com.devconnect.DevConnect.model.Developer;
+import com.devconnect.DevConnect.dto.developer.*;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 public interface DeveloperService {
 
-    /*
-    Retrieves all the developer profiles
-     */
-    List<Developer> getAllDevelopers();
+    List<DeveloperResponse> getAllDevelopers();
 
-    /*
-    Retrieves a developer profile by ID
-     */
-    Optional<DeveloperResponse> getDeveloperById(Long id);
+    /** @throws org.springframework.web.server.ResponseStatusException 404 if the id is unknown */
+    DeveloperResponse getDeveloperById(Long id);
 
-    /*
-    Search developers by skill(Case-Sensitive)
-     */
-    List<Developer> getDeveloperBySkill(String skill);
+    /** Case-insensitive exact skill match; empty list when nothing matches. */
+    List<DeveloperResponse> getDevelopersBySkill(String skill);
 
-    /*
-    Create a new Developer Profile
-     */
-    Developer createDeveloper(CreateDeveloperRequest createDeveloperRequest);
+    /** 409 if the email or phone number already belongs to a developer. */
+    DeveloperResponse createDeveloper(CreateDeveloperRequest request);
 
-    /*
-    Update the complete Developer Profile
-     */
-    Developer replaceDeveloper(Long id, Developer developer);
+    DeveloperResponse replaceDeveloper(Long id, ReplaceDeveloperRequest request);
 
-    /*
-    Partially update a developer profile
-     */
-    Developer updateDeveloper(Long id, Map<String, Object> updates);
-
-
-
+    DeveloperResponse updateDeveloper(Long id, PatchDeveloperRequest request);
 }

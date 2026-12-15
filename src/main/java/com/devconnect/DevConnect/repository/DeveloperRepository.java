@@ -7,56 +7,21 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
-public interface DeveloperRepository extends JpaRepository<Developer,Long> {
+public interface DeveloperRepository extends JpaRepository<Developer, Long> {
 
+    // Duplicate checks for create (email is compared case-insensitively)
+    boolean existsByEmailIgnoreCase(String email);
 
-    // ─── Methods Inherited from JpaRepository ────────────────────
-    // These are automatically available — no implementation needed:
-    //
-    // Developer save(Developer developer)        → INSERT or UPDATE
-    // Optional<Developer> findById(Long id)      → SELECT WHERE id = ?
-    // List<Developer> findAll()                  → SELECT * FROM developers
-    // Page<Developer> findAll(Pageable pageable) → paginated SELECT
-    // void deleteById(Long id)                   → DELETE WHERE id = ?
-    // boolean existsById(Long id)                → SELECT COUNT WHERE id = ?
-    // long count()                               → SELECT COUNT(*)
-    // void deleteAll()                           → DELETE all rows
+    boolean existsByPhoneNumber(String phoneNumber);
 
-    // ─── Derived Query Methods ────────────────────────────────────
-    // Spring reads the method NAME and generates SQL automatically.
-    // This is called "Query Method Derivation".
+    // Duplicate checks for PUT/PATCH: another developer must not own the value
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
 
-    /**
-     * Derived query : SELECT * FROM developers WHERE email = ?
-     * Spring parses: findBy → WHERE, Email → email column
-     * @param email -> Email used to search for a developer
-     * @return
-     */
-    Optional<Developer> findByEmail(String email);
+    boolean existsByPhoneNumberAndIdNot(String phoneNumber, Long id);
 
-
-    /**
-     * Derived query : SELECT * FROM developers WHERE phone_number = ?
-     * Spring parses: findBy → WHERE, Email → phone_number column
-     * @param phoneNumber -> Email used to search for a developer
-     * @return
-     */
-    Optional<Developer> findByPhoneNumber(String phoneNumber);
-
-    /**
-     * Derived query : SELECT * FROM developers WHERE email = ? OR phone_number = ?
-     * Spring parses: findBy → WHERE, Email → phone_number column
-     * @param phoneNumber -> Email used to search for a developer
-     * @return Optional<Developer>
-     */
-    Optional<Developer> findByEmailORPhoneNumber(String email, String phoneNumber);
-
-
-    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s) = LOWER(:skill)")
-    List<Developer> getDeveloperBySkill(@Param("skill") String skill);
-
-
+    // JPQL on entity/property names; DISTINCT avoids duplicate profiles from the join
+    @Query("SELECT DISTINCT d FROM Developer d JOIN d.skills s WHERE LOWER(s.name) = LOWER(:skill)")
+    List<Developer> findBySkillName(@Param("skill") String skill);
 }

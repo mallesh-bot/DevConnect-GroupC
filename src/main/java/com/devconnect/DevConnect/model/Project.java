@@ -19,7 +19,8 @@ public class Project {
     private String projectTitle;
 
     @Column(name = "project_description",
-            nullable = false)
+            nullable = false,
+            length = 2000)
     private String projectDescription;
 
     @ElementCollection(fetch = FetchType.LAZY)
@@ -52,10 +53,6 @@ public class Project {
 
     @Column(name = "github_url")
     private String gitHubUrl;
-
-    @ElementCollection(fetch = FetchType.LAZY)
-    @CollectionTable(name = "project_members")
-    private List<Long> memberIds;
 
     @PrePersist
     protected void onCreate() {
@@ -111,14 +108,6 @@ public class Project {
 
     public void setGitHubUrl(String gitHubUrl) {
         this.gitHubUrl = gitHubUrl;
-    }
-
-    public List<Long> getMemberIds() {
-        return memberIds;
-    }
-
-    public void setMemberIds(List<Long> memberIds) {
-        this.memberIds = memberIds;
     }
 
     public Developer getProjectOwner() {
